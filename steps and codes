@@ -111,3 +111,24 @@ cv2.HoughLinesP() detects straight-line segments in the edge image.
 Road Lane Detection | Road Lane Detection for Autonomous Cars
 Step 6: Display output
 cv2.line() draws detected lines in green on the original video frame.
+
+
+The program will:
+Load your road video.
+Read each frame individually.
+Apply grayscale conversion and Gaussian blur.
+Detect edges using Canny.
+Identify the road region using ROI.
+Detect lane lines using Hough Transform.
+Draw detected lines in green.
+Display every processed frame using cv2_imshow().
+Release the video and destroy OpenCV windows.
+Important: cv2_imshow() is suitable for Google Colab and Jupyter environments. It displays individual images rather than opening a continuous video window. For real-time playback, cv2.imshow() is more suitable in a local Python environment.
+This is a basic lane-line detection approach; it may need adjustments for curved roads, poor lighting, or faded lane markings.
+
+
+
+
+
+—-------------------------------------------------------------------------------------------------------
+
