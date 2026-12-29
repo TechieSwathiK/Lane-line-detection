@@ -1,0 +1,113 @@
+Lane line detection on video:
+
+Kindly use the video that are given in the after class project.
+
+Below is a Python program using OpenCV to detect lane lines in a road video. It processes the video frame by frame, detects lane markings using Canny Edge Detection and the Hough Transform, displays the detected lane lines using cv2_imshow(), and releases all resources at the end.
+1. Install required libraries
+!pip install opencv-python numpy
+If you are using Google Colab, cv2_imshow() is available through:
+from google.colab.patches import cv2_imshow
+2. Complete Python program
+
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+
+# Step 1: Load the video file
+video_path = "/content/road_video.mp4"
+
+cap = cv2.VideoCapture(video_path)
+
+# Check whether video is loaded successfully
+if not cap.isOpened():
+    print("Error: Cannot open video file")
+    exit()
+
+print("Video loaded successfully")
+
+# Step 2: Read the video frame by frame
+while cap.isOpened():
+
+    ret, frame = cap.read()
+
+    # Stop if video ends
+    if not ret:
+        break
+
+    # Step 3: Convert frame into grayscale
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    # Step 4: Apply Gaussian Blur
+    blur = cv2.GaussianBlur(gray, (5, 5), 0)
+
+    # Step 5: Detect edges using Canny
+    edges = cv2.Canny(blur, 50, 150)
+
+    # Step 6: Create a region of interest (ROI)
+    height, width = edges.shape
+
+    mask = np.zeros_like(edges)
+
+    polygon = np.array([[
+        (int(width * 0.1), height),
+        (int(width * 0.45), int(height * 0.6)),
+        (int(width * 0.55), int(height * 0.6)),
+        (int(width * 0.9), height)
+    ]], dtype=np.int32)
+
+    cv2.fillPoly(mask, polygon, 255)
+
+    masked_edges = cv2.bitwise_and(edges, mask)
+
+    # Step 7: Detect lane lines using Hough Transform
+    lines = cv2.HoughLinesP(
+        masked_edges,
+        rho=1,
+        theta=np.pi / 180,
+        threshold=50,
+        minLineLength=40,
+        maxLineGap=100
+    )
+
+    # Step 8: Draw detected lines on original frame
+    if lines is not None:
+
+        for line in lines:
+            x1, y1, x2, y2 = line[0]
+
+            cv2.line(
+                frame,
+                (x1, y1),
+                (x2, y2),
+                (0, 255, 0),
+                5
+            )
+
+    # Step 9: Display each processed frame
+    print("Detected Lane Lines:")
+    cv2_imshow(frame)
+
+# Step 10: Release video resources
+cap.release()
+
+# Step 11: Destroy all OpenCV windows
+cv2.destroyAllWindows()
+
+print("Video processing completed")
+3. Explanation of each step
+Step 1: Load video
+cv2.VideoCapture() loads the video file for processing.
+
+Step 2: Grayscale conversion
+cv2.cvtColor() converts the colour frame into grayscale.
+Step 3: Edge detection
+cv2.Canny() identifies edges and lane-marking boundaries.
+Road Lane Detection using OpenCV (Hough Lines Transform Explained) | by Ray | Medium
+Step 4: Region of Interest (ROI)
+Focuses only on the road area where lane lines are expected.
+python - Road Lane Detection program failing to detect lane properly - Stack Overflow
+Step 5: Hough Line Transform
+cv2.HoughLinesP() detects straight-line segments in the edge image.
+Road Lane Detection | Road Lane Detection for Autonomous Cars
+Step 6: Display output
+cv2.line() draws detected lines in green on the original video frame.
